@@ -149,7 +149,7 @@ def listar_funcionarios():
     finally:
         db.close()
 
-@app.route('/funcionario_email', methods=['POST'])
+@app.route('/funcionario_email', methods=['GET'])
 def get_funcio_email():
     db = SessionLocalExemplo()
     try:
@@ -159,6 +159,26 @@ def get_funcio_email():
         return jsonify({"funcionario":user_email}), 200
     except Exception as e:
         return jsonify({"msg": str(e)}), 400
+    finally:
+        db.close()
+
+@app.route('/cadastrar_funcionario', methods=['POST'])
+def cadastrar():
+    db = SessionLocalExemplo()
+    try:
+        dados = request.get_json()
+        funcionario = Funcionario(nome=dados['nome'], data_nascimento=dados['data_nascimento'],
+                                  cpf=dados['cpf'], email=dados['email'], cargo=dados['cargo'], salario=float(dados['salario']))
+        funcionario.set_password(dados['senha'])
+        db.add(funcionario)
+        db.commit()
+        db.close()
+        jsonify({"funcionario": funcionario.nome,
+                        "Status": "Cadastrado com sucesso"}), 200
+    except Exception as e:
+        print('Flamingo:',e)
+        db.rollback()
+        return jsonify({"msg error": str(e)}), 400
     finally:
         db.close()
 
